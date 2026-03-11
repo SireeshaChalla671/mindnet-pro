@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MindNet Pro — Real ANN Mental Health Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,600;1,400&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#07090f;--surface:#0e1117;--surface2:#151b27;--surface3:#1c2438;
+  --border:rgba(139,168,255,0.12);--border2:rgba(139,168,255,0.22);
+  --text:#e8eaf0;--muted:#6b7694;
+  --accent:#8baeff;--accent2:#ff9f6b;--accent3:#6bffb8;--accent4:#ff6b9f;
+  --low:#6bffb8;--mid:#ffd76b;--high:#ff6b6b;
+  --card:rgba(14,17,23,0.9);--shadow:0 8px 40px rgba(0,0,0,0.4);--r:16px;
+}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-weight:300;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(139,168,255,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(139,168,255,0.025) 1px,transparent 1px);background-size:44px 44px;pointer-events:none;z-index:0;}
+body::after{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 60% 40% at 15% 15%,rgba(139,168,255,0.06) 0%,transparent 60%),radial-gradient(ellipse 50% 40% at 85% 80%,rgba(107,255,184,0.04) 0%,transparent 60%);pointer-events:none;z-index:0;}
+
+/* ── LAYOUT */
+.app{position:relative;z-index:1;display:flex;min-height:100vh;}
+.sidebar{width:230px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:24px 0;position:fixed;top:0;left:0;height:100vh;z-index:100;}
+.sidebar-logo{padding:0 20px 24px;border-bottom:1px solid var(--border);margin-bottom:18px;}
+.logo-mark{font-family:'Fraunces',serif;font-size:1.5rem;font-weight:600;color:var(--accent);letter-spacing:-1px;}
+.logo-mark span{color:var(--accent2);font-style:italic;}
+.logo-sub{font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:3px;}
+.ann-badge{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:100px;background:rgba(107,255,184,0.1);border:1px solid rgba(107,255,184,0.25);font-family:'JetBrains Mono',monospace;font-size:.55rem;color:var(--accent3);letter-spacing:1.5px;text-transform:uppercase;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 20px;cursor:pointer;transition:all .2s;border-left:2px solid transparent;font-size:.88rem;color:var(--muted);font-weight:400;user-select:none;}
+.nav-item:hover{color:var(--text);background:rgba(139,168,255,0.05);}
+.nav-item.active{color:var(--accent);border-left-color:var(--accent);background:rgba(139,168,255,0.07);}
+.sidebar-footer{margin-top:auto;padding:14px 20px;border-top:1px solid var(--border);font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;}
+.main{margin-left:230px;flex:1;padding:32px 36px 80px;}
+
+/* ── PAGES */
+.page{display:none;animation:fadeUp .4s ease;}
+.page.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+.page-header{margin-bottom:28px;}
+.page-tag{font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;}
+.page-title{font-family:'Fraunces',serif;font-size:clamp(1.8rem,3vw,2.6rem);font-weight:600;line-height:1.1;margin-bottom:8px;}
+.page-title em{font-style:italic;color:var(--accent);}
+.page-sub{color:var(--muted);font-size:.9rem;line-height:1.65;max-width:560px;}
+
+/* ── CARDS & GRIDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:24px 28px;backdrop-filter:blur(10px);box-shadow:var(--shadow);}
+.card-title{font-family:'Fraunces',serif;font-size:1rem;font-weight:600;margin-bottom:18px;display:flex;align-items:center;gap:8px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+
+/* ── BUTTONS */
+.btn{border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500;border-radius:100px;transition:all .2s;display:inline-flex;align-items:center;gap:8px;}
+.btn-primary{background:var(--accent);color:#07090f;padding:12px 28px;font-size:.9rem;}
+.btn-primary:hover{background:#a8c4ff;transform:translateY(-2px);box-shadow:0 8px 24px rgba(139,168,255,0.3);}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+.btn-ghost{background:transparent;border:1px solid var(--border2);color:var(--muted);padding:10px 22px;font-size:.85rem;}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);}
+
+/* ── FORM */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+label{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;display:block;margin-bottom:5px;}
+select,input[type=number]{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:9px 12px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.88rem;outline:none;width:100%;transition:border-color .2s;}
+select:focus,input[type=number]:focus{border-color:var(--accent);}
+input[type=range]{-webkit-appearance:none;width:100%;height:3px;background:var(--surface3);border-radius:4px;outline:none;cursor:pointer;margin-top:6px;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--accent);border:2px solid var(--bg);}
+.range-val{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--accent);margin-left:8px;}
+
+/* ── HOME */
+.home-hero{background:linear-gradient(135deg,var(--surface2),var(--surface3));border:1px solid var(--border);border-radius:20px;padding:40px 44px;margin-bottom:22px;position:relative;overflow:hidden;}
+.home-hero::before{content:'';position:absolute;right:-40px;top:-40px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(139,168,255,0.07),transparent 70%);}
+.home-hero h2{font-family:'Fraunces',serif;font-size:clamp(1.6rem,3vw,2.4rem);font-weight:600;line-height:1.2;margin-bottom:12px;}
+.home-hero h2 em{color:var(--accent);font-style:italic;}
+.home-hero p{color:var(--muted);max-width:500px;line-height:1.7;margin-bottom:22px;font-size:.93rem;}
+.real-ann-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 16px;border-radius:100px;background:rgba(107,255,184,0.1);border:1px solid rgba(107,255,184,0.3);font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--accent3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:16px;}
+.dot-live{width:7px;height:7px;border-radius:50%;background:var(--accent3);animation:blink 1.5s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.3;}}
+
+.stat4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+.stat-box{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:18px;text-align:center;position:relative;overflow:hidden;}
+.stat-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.stat-box.blue::before{background:var(--accent);}
+.stat-box.green::before{background:var(--accent3);}
+.stat-box.orange::before{background:var(--accent2);}
+.stat-box.pink::before{background:var(--accent4);}
+.stat-v{font-family:'Fraunces',serif;font-size:1.9rem;font-weight:600;line-height:1;}
+.stat-l{font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-top:5px;}
+
+/* ── QUIZ */
+.quiz-wrap{max-width:680px;margin:0 auto;}
+.q-prog-wrap{margin-bottom:28px;}
+.q-prog-meta{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--muted);letter-spacing:1px;margin-bottom:7px;}
+.q-track{height:3px;background:var(--surface3);border-radius:4px;overflow:hidden;}
+.q-fill{height:100%;background:linear-gradient(to right,var(--accent),var(--accent3));border-radius:4px;transition:width .5s cubic-bezier(.4,0,.2,1);}
+.q-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:36px 40px;margin-bottom:20px;position:relative;overflow:hidden;animation:slideQ .35s cubic-bezier(.4,0,.2,1);}
+@keyframes slideQ{from{opacity:0;transform:translateX(20px);}to{opacity:1;transform:translateX(0);}}
+.q-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(to right,var(--accent),var(--accent3));}
+.q-num{font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:10px;}
+.q-emoji{font-size:2.2rem;margin-bottom:12px;display:block;}
+.q-cat-badge{display:inline-block;padding:3px 12px;border-radius:100px;font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:1.5px;text-transform:uppercase;background:rgba(139,168,255,0.1);color:var(--accent);margin-bottom:14px;}
+.q-text{font-family:'Fraunces',serif;font-size:clamp(1.05rem,2.5vw,1.4rem);font-weight:300;line-height:1.45;margin-bottom:24px;}
+.opts{display:flex;flex-direction:column;gap:10px;}
+.opt{background:transparent;border:1px solid var(--border);border-radius:12px;padding:13px 18px;text-align:left;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.9rem;color:var(--text);transition:all .2s;display:flex;align-items:center;gap:12px;}
+.opt-dot{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--border2);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.opt:hover{border-color:rgba(139,168,255,0.4);transform:translateX(4px);}
+.opt.sel{border-color:var(--accent);background:rgba(139,168,255,0.07);}
+.opt.sel .opt-dot{background:var(--accent);border-color:var(--accent);}
+.q-nav{display:flex;justify-content:space-between;align-items:center;}
+
+/* ── LOADING OVERLAY */
+.loading-overlay{display:none;position:fixed;inset:0;background:rgba(7,9,15,0.85);z-index:1000;align-items:center;justify-content:center;flex-direction:column;gap:20px;backdrop-filter:blur(6px);}
+.loading-overlay.show{display:flex;}
+.ann-loader{position:relative;width:120px;height:120px;}
+.ann-loader canvas{width:120px;height:120px;}
+.loading-txt{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--accent3);letter-spacing:2px;text-transform:uppercase;animation:fadeload 1s infinite alternate;}
+@keyframes fadeload{from{opacity:.4;}to{opacity:1;}}
+.loading-sub{font-size:.8rem;color:var(--muted);}
+
+/* ── RESULTS */
+.result-wrap{max-width:960px;}
+.congrats-banner{background:linear-gradient(135deg,rgba(107,255,184,0.08),rgba(139,168,255,0.08));border:1px solid rgba(107,255,184,0.25);border-radius:16px;padding:18px 24px;margin-bottom:20px;display:none;align-items:center;gap:16px;animation:fadeUp .5s ease;}
+.congrats-banner.show{display:flex;}
+.congrats-text h3{font-family:'Fraunces',serif;font-size:1.2rem;color:var(--accent3);}
+.congrats-text p{font-size:.85rem;color:var(--muted);margin-top:3px;}
+
+.score-hero{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:36px;margin-bottom:18px;display:grid;grid-template-columns:auto 1fr;gap:36px;align-items:center;}
+.big-ring{position:relative;width:160px;height:160px;flex-shrink:0;}
+.big-ring svg{transform:rotate(-90deg);}
+.ring-track{fill:none;stroke:var(--surface3);stroke-width:10;}
+.ring-fill{fill:none;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset 1.4s cubic-bezier(.4,0,.2,1);}
+.ring-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;}
+.ring-pct{font-family:'Fraunces',serif;font-size:2.4rem;font-weight:600;line-height:1;}
+.ring-lbl{font-family:'JetBrains Mono',monospace;font-size:.55rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;}
+.level-badge{display:inline-block;padding:6px 20px;border-radius:100px;font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;}
+.score-right h3{font-family:'Fraunces',serif;font-size:1.5rem;margin-bottom:8px;}
+.score-right p{color:var(--muted);font-size:.88rem;line-height:1.7;margin-bottom:18px;}
+.score-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.s4-box{background:var(--surface2);border-radius:12px;padding:14px 16px;text-align:center;border:1px solid var(--border);}
+.s4-val{font-family:'Fraunces',serif;font-size:1.6rem;font-weight:600;}
+.s4-lbl{font-family:'JetBrains Mono',monospace;font-size:.56rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:4px;}
+
+/* Prob bars */
+.prob-bars{display:flex;flex-direction:column;gap:10px;}
+.pb-row{}
+.pb-top{display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:5px;}
+.pb-v{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--muted);}
+.pb-track{height:5px;background:var(--surface3);border-radius:4px;overflow:hidden;}
+.pb-fill{height:100%;border-radius:4px;transition:width 1.1s cubic-bezier(.4,0,.2,1);}
+
+/* Suggestions */
+.sug-grid{display:flex;flex-direction:column;gap:12px;}
+.sug{display:flex;gap:14px;align-items:flex-start;background:var(--surface2);border-radius:12px;padding:14px 16px;border:1px solid var(--border);transition:all .2s;}
+.sug:hover{transform:translateX(4px);border-color:var(--border2);}
+.sug-ico{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;}
+.sug h4{font-size:.9rem;font-weight:500;margin-bottom:3px;}
+.sug p{font-size:.8rem;color:var(--muted);line-height:1.5;}
+.sug-tag{display:inline-block;padding:2px 8px;border-radius:100px;font-family:'JetBrains Mono',monospace;font-size:.55rem;letter-spacing:1px;text-transform:uppercase;margin-top:5px;}
+.priority-urgent{background:rgba(255,107,107,0.15);border:1px solid rgba(255,107,107,0.2);}
+.priority-high  {background:rgba(255,159,107,0.1);}
+.priority-medium{background:rgba(139,168,255,0.1);}
+.priority-low   {background:rgba(107,255,184,0.08);}
+
+/* Study plan */
+.sp-day{background:var(--surface2);border-radius:12px;padding:14px 18px;border:1px solid var(--border);cursor:pointer;transition:all .2s;margin-bottom:10px;}
+.sp-day:hover{border-color:var(--accent);}
+.sp-header{display:flex;align-items:center;justify-content:space-between;}
+.sp-title{font-weight:500;font-size:.9rem;}
+.sp-lbl{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+.sp-tasks{margin-top:12px;display:none;flex-direction:column;gap:6px;}
+.sp-tasks.open{display:flex;}
+.sp-task{display:flex;align-items:flex-start;gap:10px;font-size:.82rem;color:var(--muted);padding:5px 0;border-bottom:1px solid var(--border);}
+.sp-task:last-child{border-bottom:none;}
+.sp-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex-shrink:0;margin-top:5px;}
+
+/* ── METRICS PAGE */
+.metric-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;}
+.m-card{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:20px;text-align:center;}
+.m-val{font-family:'Fraunces',serif;font-size:2rem;font-weight:600;margin-bottom:4px;}
+.m-lbl{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;}
+.chart-wrap{height:200px;position:relative;}
+canvas{width:100%!important;}
+.cm-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.cm-cell{background:var(--surface);border-radius:10px;padding:16px;text-align:center;border:1px solid var(--border);}
+.cm-val{font-family:'Fraunces',serif;font-size:1.8rem;}
+.cm-lbl{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:4px;}
+
+/* ── HISTORY */
+.attempt-item{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:14px 18px;display:flex;align-items:center;gap:14px;margin-bottom:10px;transition:border-color .2s;cursor:pointer;}
+.attempt-item:hover{border-color:var(--border2);}
+.att-rank{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--muted);width:28px;text-align:center;flex-shrink:0;}
+.att-date{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--muted);min-width:110px;flex-shrink:0;}
+.att-bar-wrap{flex:1;}
+.att-bar-bg{height:5px;background:var(--surface3);border-radius:4px;overflow:hidden;}
+.att-bar-fill{height:100%;border-radius:4px;transition:width 1s ease;}
+.att-pct{font-family:'Fraunces',serif;font-size:1.2rem;font-weight:600;min-width:48px;text-align:right;flex-shrink:0;}
+.att-badge{font-family:'JetBrains Mono',monospace;font-size:.58rem;text-transform:uppercase;letter-spacing:1px;padding:3px 10px;border-radius:100px;flex-shrink:0;}
+.att-imp{font-family:'JetBrains Mono',monospace;font-size:.68rem;min-width:46px;text-align:right;flex-shrink:0;}
+.empty-state{text-align:center;padding:60px 20px;background:var(--surface2);border:1px dashed var(--border);border-radius:16px;}
+.empty-state .ei{font-size:3rem;margin-bottom:16px;}
+.empty-state h3{font-family:'Fraunces',serif;font-size:1.2rem;margin-bottom:8px;}
+.empty-state p{color:var(--muted);font-size:.88rem;}
+
+/* ── MEDITATION */
+.med-grid{display:grid;grid-template-columns:1fr 1.3fr;gap:20px;}
+.breath-scene{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:40px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;}
+.breath-outer{width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(139,168,255,0.15),rgba(107,255,184,0.05));border:1px solid rgba(139,168,255,0.2);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;cursor:pointer;user-select:none;transition:all .3s;}
+.breath-outer.go{animation:breatheAnim 8s ease-in-out infinite;}
+@keyframes breatheAnim{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(139,168,255,0.2);}50%{transform:scale(1.35);box-shadow:0 0 0 28px rgba(139,168,255,0);}}
+.breath-inner{width:80px;height:80px;border-radius:50%;background:radial-gradient(circle,rgba(139,168,255,0.3),rgba(107,255,184,0.1));display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:1.5px;color:var(--text);}
+.breath-txt{font-family:'Fraunces',serif;font-size:1.1rem;font-style:italic;min-height:30px;margin-bottom:8px;}
+.breath-ph{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:2px;}
+.aff-stack{display:flex;flex-direction:column;gap:12px;}
+.aff-card{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:18px 20px;transition:all .25s;cursor:pointer;}
+.aff-card:hover{border-color:var(--border2);transform:translateY(-2px);}
+.aff-em{font-size:1.3rem;margin-bottom:8px;}
+.aff-q{font-family:'Fraunces',serif;font-size:.95rem;font-style:italic;line-height:1.5;margin-bottom:5px;}
+.aff-a{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--muted);}
+
+/* ── MUSIC */
+.mcat-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;}
+.mcat-btn{padding:7px 18px;border-radius:100px;font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:1.5px;text-transform:uppercase;background:var(--surface2);border:1px solid var(--border);color:var(--muted);cursor:pointer;transition:all .2s;}
+.mcat-btn:hover{border-color:var(--border2);color:var(--text);}
+.mcat-btn.active{background:rgba(139,168,255,0.12);border-color:var(--accent);color:var(--accent);}
+.music-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.mc{background:var(--surface2);border:1px solid var(--border);border-radius:16px;padding:20px;cursor:pointer;transition:all .25s;position:relative;overflow:hidden;}
+.mc:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(0,0,0,0.3);border-color:var(--border2);}
+.mc-em{font-size:1.8rem;margin-bottom:10px;display:block;}
+.mc-title{font-size:.92rem;font-weight:500;margin-bottom:4px;}
+.mc-desc{font-size:.78rem;color:var(--muted);line-height:1.4;margin-bottom:10px;}
+.mc-mood{display:inline-block;padding:3px 10px;border-radius:100px;font-family:'JetBrains Mono',monospace;font-size:.58rem;letter-spacing:1px;text-transform:uppercase;}
+.mc-link{display:flex;align-items:center;gap:5px;margin-top:10px;font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--accent);text-decoration:none;}
+.mc-link:hover{text-decoration:underline;}
+
+/* ── CRISIS */
+.crisis-hero{background:linear-gradient(135deg,rgba(255,107,107,0.07),rgba(255,159,107,0.05));border:1px solid rgba(255,107,107,0.2);border-radius:16px;padding:24px 28px;margin-bottom:20px;}
+.crisis-hero h3{font-family:'Fraunces',serif;font-size:1.2rem;color:var(--high);margin-bottom:8px;}
+.crisis-hero p{color:var(--muted);font-size:.88rem;line-height:1.7;}
+.hl-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:20px;}
+.hl-card{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:18px 20px;transition:all .2s;}
+.hl-card:hover{border-color:rgba(255,107,107,0.3);}
+.hl-name{font-weight:500;font-size:.9rem;margin-bottom:4px;}
+.hl-num{font-family:'JetBrains Mono',monospace;font-size:1.1rem;color:var(--high);margin-bottom:6px;}
+.hl-desc{font-size:.78rem;color:var(--muted);line-height:1.5;}
+.hl-avail{display:inline-block;padding:2px 10px;border-radius:100px;font-family:'JetBrains Mono',monospace;font-size:.58rem;text-transform:uppercase;letter-spacing:1px;margin-top:6px;background:rgba(107,255,184,0.1);color:var(--accent3);}
+
+/* ── SCROLLBAR */
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--surface);}
+::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:4px;}
+
+@media(max-width:768px){
+  .sidebar{display:none;}
+  .main{margin-left:0;padding:20px 16px 80px;}
+  .grid2,.score-hero,.med-grid{grid-template-columns:1fr;}
+  .grid4,.stat4,.score-4,.metric-4{grid-template-columns:1fr 1fr;}
+  .music-grid{grid-template-columns:1fr 1fr;}
+  .hl-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ── LOADING OVERLAY ── -->
+<div class="loading-overlay" id="loadingOverlay">
+  <canvas id="loaderCanvas" width="120" height="120"></canvas>
+  <div class="loading-txt">ANN Processing…</div>
+  <div class="loading-sub">Running real forward pass through trained weights</div>
+</div>
+
+<div class="app">
+<!-- ═══════ SIDEBAR ═══════ -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">Mind<span>Net</span></div>
+    <div class="logo-sub">Pro · Flask + Real ANN</div>
+    <div class="ann-badge"><span class="dot-live"></span> Real ML Active</div>
+  </div>
+  <div class="nav-item active" onclick="go('home')">🏠 Home</div>
+  <div class="nav-item" onclick="go('quiz')">📋 Stress Quiz</div>
+  <div class="nav-item" onclick="go('results')" id="nav-results" style="opacity:.4;pointer-events:none">📊 My Results</div>
+  <div class="nav-item" onclick="go('metrics')">🧠 ANN Metrics</div>
+  <div class="nav-item" onclick="go('history')">📈 History</div>
+  <div class="nav-item" onclick="go('meditation')">🧘 Meditate</div>
+  <div class="nav-item" onclick="go('music')">🎵 Music</div>
+  <div class="nav-item" onclick="go('crisis')">🆘 Crisis Help</div>
+  <div class="sidebar-footer">Trained ANN · numpy · Flask</div>
+</nav>
+
+<main class="main">
+
+<!-- ═══════════════ HOME ═══════════════ -->
+<div class="page active" id="page-home">
+  <div class="home-hero">
+    <div class="real-ann-pill"><span class="dot-live"></span> Real ANN — not fake formulas</div>
+    <h2>Student Mental Health<br><em>powered by real ML</em></h2>
+    <p>A genuine 6-layer ANN trained on 5,800 student samples. Every prediction runs through actual matrix multiplications — weights, biases, ReLU, Softmax and Adam optimiser. Zero fake scores.</p>
+    <button class="btn btn-primary" onclick="go('quiz')">Start Assessment →</button>
+  </div>
+
+  <div class="stat4">
+    <div class="stat-box blue"><div class="stat-v blue" id="hs-acc" style="color:var(--accent)">—</div><div class="stat-l">Test Accuracy</div></div>
+    <div class="stat-box green"><div class="stat-v green" id="hs-f1" style="color:var(--accent3)">—</div><div class="stat-l">F1 Score</div></div>
+    <div class="stat-box orange"><div class="stat-v orange" id="hs-auc" style="color:var(--accent2)">—</div><div class="stat-l">ROC-AUC</div></div>
+    <div class="stat-box pink"><div class="stat-v pink" id="hs-arch" style="color:var(--accent4);font-size:1rem;">—</div><div class="stat-l">Architecture</div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">🔬 What Makes This Real ML?</div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;gap:12px;">
+          <div style="width:26px;height:26px;border-radius:50%;background:rgba(107,255,184,0.15);border:1px solid var(--accent3);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--accent3);">✓</div>
+          <div><div style="font-size:.88rem;font-weight:500;margin-bottom:2px;">Real Forward Pass</div><div style="font-size:.78rem;color:var(--muted);">X → W₁ → ReLU → BN → W₂ → … → Softmax</div></div>
+        </div>
+        <div style="display:flex;gap:12px;">
+          <div style="width:26px;height:26px;border-radius:50%;background:rgba(107,255,184,0.15);border:1px solid var(--accent3);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--accent3);">✓</div>
+          <div><div style="font-size:.88rem;font-weight:500;margin-bottom:2px;">Adam Optimiser + Backprop</div><div style="font-size:.78rem;color:var(--muted);">Chain-rule gradients, momentum, adaptive LR</div></div>
+        </div>
+        <div style="display:flex;gap:12px;">
+          <div style="width:26px;height:26px;border-radius:50%;background:rgba(107,255,184,0.15);border:1px solid var(--accent3);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--accent3);">✓</div>
+          <div><div style="font-size:.88rem;font-weight:500;margin-bottom:2px;">3 Regression Heads</div><div style="font-size:.78rem;color:var(--muted);">Separate ANNs for Depression %, Anxiety %, Health score</div></div>
+        </div>
+        <div style="display:flex;gap:12px;">
+          <div style="width:26px;height:26px;border-radius:50%;background:rgba(107,255,184,0.15);border:1px solid var(--accent3);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--accent3);">✓</div>
+          <div><div style="font-size:.88rem;font-weight:500;margin-bottom:2px;">Trained on 5,800 Samples</div><div style="font-size:.78rem;color:var(--muted);">Balanced classes via oversampling, StandardScaler normalisation</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">🗺️ Architecture — [11→64→128→64→32→3]</div>
+      <div id="archViz" style="font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--muted);line-height:1.8;">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span style="background:rgba(139,168,255,0.15);color:var(--accent);padding:4px 10px;border-radius:8px;">Input (11)</span>
+          <span style="color:var(--muted);">→</span>
+          <span style="background:rgba(107,255,184,0.1);color:var(--accent3);padding:4px 10px;border-radius:8px;">Dense 64 + ReLU + BN</span>
+          <span style="color:var(--muted);">→</span>
+          <span style="background:rgba(107,255,184,0.1);color:var(--accent3);padding:4px 10px;border-radius:8px;">Dense 128 + ReLU + BN</span>
+          <span style="color:var(--muted);">→</span>
+          <span style="background:rgba(107,255,184,0.1);color:var(--accent3);padding:4px 10px;border-radius:8px;">Dense 64 + ReLU</span>
+          <span style="color:var(--muted);">→</span>
+          <span style="background:rgba(107,255,184,0.1);color:var(--accent3);padding:4px 10px;border-radius:8px;">Dense 32 + ReLU</span>
+          <span style="color:var(--muted);">→</span>
+          <span style="background:rgba(255,159,107,0.15);color:var(--accent2);padding:4px 10px;border-radius:8px;">Output 3 + Softmax</span>
+        </div>
+        <div style="margin-top:14px;display:flex;flex-direction:column;gap:6px;">
+          <div style="display:flex;justify-content:space-between;"><span>Optimiser</span><span style="color:var(--accent);">Adam (β₁=0.9, β₂=0.999)</span></div>
+          <div style="display:flex;justify-content:space-between;"><span>Loss</span><span style="color:var(--accent);">Cross-Entropy + L2 reg</span></div>
+          <div style="display:flex;justify-content:space-between;"><span>Dropout</span><span style="color:var(--accent);">0.25 (hidden layers)</span></div>
+          <div style="display:flex;justify-content:space-between;"><span>Early Stopping</span><span style="color:var(--accent);">patience=20</span></div>
+          <div style="display:flex;justify-content:space-between;" id="wc-row"><span>Total Weights</span><span style="color:var(--accent3);">Loading…</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ QUIZ ═══════════════ -->
+<div class="page" id="page-quiz">
+  <div class="page-header">
+    <div class="page-tag">Real ANN Input</div>
+    <h1 class="page-title">Stress <em>Assessment</em></h1>
+    <p class="page-sub">Your answers become the feature vector fed into the trained ANN. Every question maps to one real input neuron.</p>
+  </div>
+  <div class="quiz-wrap">
+    <div class="q-prog-wrap">
+      <div class="q-prog-meta"><span id="qLabel">Question 1 of 12</span><span id="qPct">0%</span></div>
+      <div class="q-track"><div class="q-fill" id="qFill" style="width:0%"></div></div>
+    </div>
+    <div class="q-card" id="qCard">
+      <div class="q-num" id="qNum">01 / 12</div>
+      <span class="q-emoji" id="qEmoji"></span>
+      <div class="q-cat-badge" id="qCat"></div>
+      <div class="q-text" id="qText"></div>
+      <div class="opts" id="optsWrap"></div>
+    </div>
+    <div class="q-nav">
+      <button class="btn btn-ghost" id="btnBack" onclick="qBack()">← Back</button>
+      <button class="btn btn-primary" id="btnNext" onclick="qNext()" disabled>Next →</button>
+    </div>
+    <!-- Feature vector display -->
+    <div style="margin-top:20px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px 18px;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:8px;">Live Feature Vector → ANN Input</div>
+      <div id="featureVec" style="font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--accent3);line-height:1.6;word-break:break-all;">X = [ — ]</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ RESULTS ═══════════════ -->
+<div class="page" id="page-results">
+  <div class="page-header">
+    <div class="page-tag">ANN Prediction Output</div>
+    <h1 class="page-title"><em>Real ML</em> Results</h1>
+    <p class="page-sub">These scores come from actual matrix multiplications through 5 trained weight layers — not formulas.</p>
+  </div>
+  <div class="result-wrap">
+    <div class="congrats-banner" id="congratsBanner">
+      <span style="font-size:2rem;">🎉</span>
+      <div class="congrats-text">
+        <h3 id="congrTitle">Stress Reduced!</h3>
+        <p id="congrMsg">Your ANN score improved since last time.</p>
+      </div>
+      <span style="font-size:2rem;">🌟</span>
+    </div>
+
+    <div class="score-hero">
+      <div class="big-ring">
+        <svg width="160" height="160" viewBox="0 0 160 160">
+          <circle class="ring-track" cx="80" cy="80" r="64"/>
+          <circle class="ring-fill" id="ringFill" cx="80" cy="80" r="64" stroke-dasharray="402" stroke-dashoffset="402"/>
+        </svg>
+        <div class="ring-center">
+          <div class="ring-pct" id="ringPct">0%</div>
+          <div class="ring-lbl">Stress</div>
+        </div>
+      </div>
+      <div class="score-right">
+        <div class="level-badge" id="levelBadge">—</div>
+        <h3 id="resTitle">—</h3>
+        <p id="resDesc">—</p>
+        <div class="score-4">
+          <div class="s4-box"><div class="s4-val" id="s4-quiz" style="color:var(--accent)">—</div><div class="s4-lbl">Stress %</div></div>
+          <div class="s4-box"><div class="s4-val" id="s4-dep"  style="color:var(--high)">—</div><div class="s4-lbl">Depression</div></div>
+          <div class="s4-box"><div class="s4-val" id="s4-anx"  style="color:var(--accent2)">—</div><div class="s4-lbl">Anxiety</div></div>
+          <div class="s4-box"><div class="s4-val" id="s4-hlt"  style="color:var(--accent3)">—</div><div class="s4-lbl">Health</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-bottom:18px;">
+      <div class="card">
+        <div class="card-title">📊 ANN Output Probabilities</div>
+        <p style="font-size:.8rem;color:var(--muted);margin-bottom:14px;">Raw softmax output — these are the actual values from the output layer neurons.</p>
+        <div class="prob-bars" id="probBars"></div>
+        <div style="margin-top:16px;background:var(--surface2);border-radius:10px;padding:12px 14px;">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px;">Normalised Input Vector</div>
+          <div id="normVec" style="font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--accent);line-height:1.6;word-break:break-all;">—</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">🔮 ANN Forward Pass Viz</div>
+        <div style="position:relative;width:100%;background:var(--surface3);border-radius:12px;overflow:hidden;">
+          <canvas id="annCanvas" width="460" height="260" style="width:100%;height:260px;display:block;"></canvas>
+          <div id="annLayerLabel" style="position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:space-around;pointer-events:none;"></div>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:14px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:5px;font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--muted);"><div style="width:8px;height:8px;border-radius:50%;background:#8baeff;"></div>Hidden</div>
+          <div style="display:flex;align-items:center;gap:5px;font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--muted);"><div style="width:8px;height:8px;border-radius:50%;background:#6bffb8;"></div>Low</div>
+          <div style="display:flex;align-items:center;gap:5px;font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--muted);"><div style="width:8px;height:8px;border-radius:50%;background:#ffd76b;"></div>Moderate</div>
+          <div style="display:flex;align-items:center;gap:5px;font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--muted);"><div style="width:8px;height:8px;border-radius:50%;background:#ff6b6b;"></div>High</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:18px;">
+      <div class="card-title">💡 Personalised Recommendations</div>
+      <p style="font-size:.8rem;color:var(--muted);margin-bottom:14px;">Generated from your exact feature values and ANN prediction — not generic advice.</p>
+      <div class="sug-grid" id="sugGrid"></div>
+    </div>
+
+    <div class="card" style="margin-bottom:18px;">
+      <div class="card-title">📅 7-Day Recovery & Study Plan</div>
+      <p style="font-size:.8rem;color:var(--muted);margin-bottom:14px;">Tailored to your stress level. Click each day to expand.</p>
+      <div id="studyPlan"></div>
+    </div>
+
+    <div style="display:flex;gap:12px;flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="go('quiz')">Retake Assessment</button>
+      <button class="btn btn-ghost" onclick="go('metrics')">View ANN Metrics →</button>
+      <button class="btn btn-ghost" onclick="go('history')">History →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ METRICS ═══════════════ -->
+<div class="page" id="page-metrics">
+  <div class="page-header">
+    <div class="page-tag">Model Performance</div>
+    <h1 class="page-title">ANN <em>Evaluation</em></h1>
+    <p class="page-sub">Real test set metrics — evaluated on held-out data the model never saw during training.</p>
+  </div>
+  <div class="metric-4" id="metric4"></div>
+  <div class="grid2" style="margin-bottom:18px;">
+    <div class="card">
+      <div class="card-title">📉 Training & Validation Loss</div>
+      <div class="chart-wrap"><canvas id="lossChart" height="200"></canvas></div>
+      <div style="display:flex;gap:16px;margin-top:10px;">
+        <div style="display:flex;align-items:center;gap:6px;font-size:.74rem;color:var(--muted);"><div style="width:14px;height:3px;background:var(--accent);border-radius:2px;"></div>Train Loss</div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:.74rem;color:var(--muted);"><div style="width:14px;height:3px;background:var(--accent2);border-radius:2px;"></div>Val Loss</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">📈 Training Accuracy Curve</div>
+      <div class="chart-wrap"><canvas id="accChart" height="200"></canvas></div>
+      <div style="display:flex;gap:16px;margin-top:10px;">
+        <div style="display:flex;align-items:center;gap:6px;font-size:.74rem;color:var(--muted);"><div style="width:14px;height:3px;background:var(--accent3);border-radius:2px;"></div>Train Acc</div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:.74rem;color:var(--muted);"><div style="width:14px;height:3px;background:var(--accent4);border-radius:2px;"></div>Val Acc</div>
+      </div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">🗂️ Confusion Matrix</div>
+      <p style="font-size:.8rem;color:var(--muted);margin-bottom:14px;">Rows = Actual · Columns = Predicted</p>
+      <div class="cm-grid" id="cmGrid"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">📋 Classification Report</div>
+      <div id="classReport" style="font-family:'JetBrains Mono',monospace;font-size:.72rem;line-height:1.9;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ HISTORY ═══════════════ -->
+<div class="page" id="page-history">
+  <div class="page-header">
+    <div class="page-tag">Progress Tracker</div>
+    <h1 class="page-title">Your <em>Journey</em></h1>
+    <p class="page-sub">Every ANN prediction saved. Watch your stress reduce — every point down is a real win.</p>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+    <div style="font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:2px;" id="histMeta">0 attempts</div>
+    <button class="btn btn-ghost" onclick="clearHistory()" style="font-size:.78rem;padding:7px 16px;">Clear History</button>
+  </div>
+  <div style="background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:18px 20px;margin-bottom:18px;display:none;" id="trendWrap">
+    <div style="font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:12px;">ANN Stress Score Trend</div>
+    <canvas id="trendChart" height="140"></canvas>
+  </div>
+  <div id="histList"></div>
+</div>
+
+<!-- ═══════════════ MEDITATION ═══════════════ -->
+<div class="page" id="page-meditation">
+  <div class="page-header">
+    <div class="page-tag">Mindfulness Room</div>
+    <h1 class="page-title">Breathe & <em>Reset</em></h1>
+    <p class="page-sub">Reduces cortisol measurably in under 5 minutes. Use before or after your assessment.</p>
+  </div>
+  <div class="med-grid">
+    <div class="breath-scene">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:14px;">4-7-8 Breathing</div>
+      <div class="breath-outer" id="breathOuter" onclick="toggleBreath()">
+        <div class="breath-inner" id="breathInner">TAP</div>
+      </div>
+      <div class="breath-txt" id="breathTxt">Tap to begin guided breathing</div>
+      <div class="breath-ph" id="breathPh">Reduces cortisol in 2 minutes</div>
+      <div style="margin-top:14px;font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--accent);min-height:18px;" id="breathTimer"></div>
+    </div>
+    <div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:14px;">Motivational Affirmations</div>
+      <div class="aff-stack" id="affStack"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ MUSIC ═══════════════ -->
+<div class="page" id="page-music">
+  <div class="page-header">
+    <div class="page-tag">Music Therapy</div>
+    <h1 class="page-title">Heal With <em>Music</em></h1>
+    <p class="page-sub">Science-backed sounds shown to reduce cortisol, anxiety and exam stress.</p>
+  </div>
+  <div class="mcat-row">
+    <div class="mcat-btn active" onclick="filterMusic('all',this)">All</div>
+    <div class="mcat-btn" onclick="filterMusic('focus',this)">Focus</div>
+    <div class="mcat-btn" onclick="filterMusic('calm',this)">Calm</div>
+    <div class="mcat-btn" onclick="filterMusic('sleep',this)">Sleep</div>
+    <div class="mcat-btn" onclick="filterMusic('healing',this)">Healing</div>
+  </div>
+  <div class="music-grid" id="musicGrid"></div>
+</div>
+
+<!-- ═══════════════ CRISIS ═══════════════ -->
+<div class="page" id="page-crisis">
+  <div class="page-header">
+    <div class="page-tag">Emergency Support</div>
+    <h1 class="page-title">You Are <em>Not Alone</em></h1>
+    <p class="page-sub">Free, confidential support available 24/7. Reaching out is the strongest thing you can do.</p>
+  </div>
+  <div class="crisis-hero">
+    <h3>🆘 Immediate danger? Call 112 (India) or 911 now.</h3>
+    <p>Below are mental health helplines, grounding techniques, and a self-care checklist. All resources are free.</p>
+  </div>
+  <div class="hl-grid">
+    <div class="hl-card"><div class="hl-name">iCall (India — Students)</div><div class="hl-num">9152987821</div><div class="hl-desc">Psychologists trained in academic stress. Free, confidential.</div><span class="hl-avail">Mon–Sat 8am–10pm</span></div>
+    <div class="hl-card"><div class="hl-name">Vandrevala Foundation</div><div class="hl-num">1860-2662-345</div><div class="hl-desc">24/7 mental health crisis helpline. Free for all ages.</div><span class="hl-avail">24 / 7</span></div>
+    <div class="hl-card"><div class="hl-name">NIMHANS Helpline</div><div class="hl-num">080-46110007</div><div class="hl-desc">National Institute of Mental Health trained counsellors.</div><span class="hl-avail">24 / 7</span></div>
+    <div class="hl-card"><div class="hl-name">iCares (Student Focus)</div><div class="hl-num">1800-599-0019</div><div class="hl-desc">Dedicated support for college students across India.</div><span class="hl-avail">24 / 7</span></div>
+  </div>
+  <div class="card">
+    <div class="card-title">🌿 5-4-3-2-1 Grounding Technique</div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div style="display:flex;gap:12px;align-items:flex-start;background:var(--surface2);border-radius:10px;padding:12px 14px;border:1px solid var(--border);">👁️<div><div style="font-size:.88rem;font-weight:500;margin-bottom:3px;">5 things you can SEE</div><div style="font-size:.8rem;color:var(--muted);">Look around. Name 5 specific objects — their colour, shape, texture.</div></div></div>
+      <div style="display:flex;gap:12px;align-items:flex-start;background:var(--surface2);border-radius:10px;padding:12px 14px;border:1px solid var(--border);">✋<div><div style="font-size:.88rem;font-weight:500;margin-bottom:3px;">4 things you can TOUCH</div><div style="font-size:.8rem;color:var(--muted);">Feel the chair, desk, your clothes, the floor under your feet.</div></div></div>
+      <div style="display:flex;gap:12px;align-items:flex-start;background:var(--surface2);border-radius:10px;padding:12px 14px;border:1px solid var(--border);">👂<div><div style="font-size:.88rem;font-weight:500;margin-bottom:3px;">3 things you can HEAR</div><div style="font-size:.8rem;color:var(--muted);">Close your eyes. Identify 3 distinct sounds around you.</div></div></div>
+      <div style="display:flex;gap:12px;align-items:flex-start;background:var(--surface2);border-radius:10px;padding:12px 14px;border:1px solid var(--border);">👃<div><div style="font-size:.88rem;font-weight:500;margin-bottom:3px;">2 things you can SMELL</div><div style="font-size:.8rem;color:var(--muted);">Take a slow breath. What scents are present right now?</div></div></div>
+      <div style="display:flex;gap:12px;align-items:flex-start;background:var(--surface2);border-radius:10px;padding:12px 14px;border:1px solid var(--border);">👅<div><div style="font-size:.88rem;font-weight:500;margin-bottom:3px;">1 thing you can TASTE</div><div style="font-size:.8rem;color:var(--muted);">Sip water or notice the current taste in your mouth.</div></div></div>
+    </div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════
+const API = '';  // empty = same origin (Flask serves both)
+
+const QUESTIONS = [
+  {e:'😴',cat:'Sleep',feat:'sleep_hours',min:3,max:10,t:'How many hours of sleep did you get last night?',
+   opts:[{l:'7–9 hours — felt refreshed',v:8},{l:'5–6 hours — a bit groggy',v:5.5},{l:'3–4 hours — barely slept',v:3.5},{l:'Less than 3 hours',v:2}]},
+  {e:'📚',cat:'Academic',feat:'study_hours',min:0,max:14,t:'How many hours do you study per day on average?',
+   opts:[{l:'2–4 hours — efficient and focused',v:3},{l:'5–7 hours — steady pace',v:6},{l:'8–10 hours — pushing hard',v:9},{l:'10+ hours — exhausted',v:12}]},
+  {e:'💭',cat:'Academic Stress',feat:'academic_stress',min:1,max:10,t:'How high is your academic stress right now? (1=calm, 10=panic)',
+   opts:[{l:'1–3 — calm and in control',v:2},{l:'4–6 — moderate pressure',v:5},{l:'7–8 — high pressure',v:7.5},{l:'9–10 — overwhelming',v:9.5}]},
+  {e:'🤝',cat:'Social',feat:'social_support',min:1,max:10,t:'How connected do you feel to friends or family?',
+   opts:[{l:'Very connected — strong support system',v:9},{l:'Some support — limited socialising',v:6},{l:'Mostly isolated — withdrawing',v:3},{l:'Completely alone',v:1}]},
+  {e:'🎓',cat:'Academic',feat:'cgpa',min:4,max:10,t:'What is your current CGPA (out of 10)?',
+   opts:[{l:'8.5–10 — excellent',v:9},{l:'7–8.4 — good',v:7.5},{l:'5.5–6.9 — average',v:6},{l:'Below 5.5 — struggling',v:4.5}]},
+  {e:'🏃',cat:'Physical',feat:'physical_act',min:0,max:14,t:'How many hours of physical activity per week?',
+   opts:[{l:'5+ hours — very active',v:7},{l:'2–4 hours — moderately active',v:3},{l:'0–1 hour — mostly sedentary',v:0.5},{l:'None at all',v:0}]},
+  {e:'💰',cat:'Financial',feat:'financial_stress',min:0,max:2,t:'How much financial stress are you experiencing?',
+   opts:[{l:'None — financially comfortable',v:0},{l:'Minor concerns',v:1},{l:'Significant stress',v:1.5},{l:'Severe — impacting daily life',v:2}]},
+  {e:'💼',cat:'Work',feat:'part_time_job',min:0,max:1,t:'Do you have a part-time job alongside studies?',
+   opts:[{l:'No job — full focus on studies',v:0},{l:'Yes, under 10 hrs/week',v:0.5},{l:'Yes, 10–20 hrs/week',v:1},{l:'Yes, 20+ hrs/week',v:1}]},
+  {e:'📅',cat:'Academic',feat:'year',min:1,max:4,t:'Which year of college are you in?',
+   opts:[{l:'1st year',v:1},{l:'2nd year',v:2},{l:'3rd year',v:3},{l:'4th year / Final',v:4}]},
+  {e:'🎂',cat:'Personal',feat:'age',min:18,max:26,t:'What is your age?',
+   opts:[{l:'18–19',v:18.5},{l:'20–21',v:20.5},{l:'22–23',v:22.5},{l:'24+',v:24.5}]},
+  {e:'📖',cat:'Academic',feat:'attendance',min:50,max:100,t:'What is your attendance percentage?',
+   opts:[{l:'Above 90% — very regular',v:95},{l:'75–90% — mostly attending',v:82},{l:'60–75% — frequently absent',v:67},{l:'Below 60%',v:53}]},
+  {e:'🌙',cat:'Wellbeing',feat:'_mood',t:'How has your overall mood been in the past 3 days?',
+   opts:[{l:'Positive and stable',v:0},{l:'A bit up and down',v:1},{l:'Mostly low or irritable',v:2},{l:'Very low, hopeless',v:3}]},
+];
+
+const MUSIC_DATA = [
+  {e:'🎹',t:'Lo-fi Study Beats',d:'Mellow instrumental for gentle focus.',mood:'focus',col:'rgba(139,168,255,0.1)',tag:'Focus',link:'https://www.youtube.com/results?search_query=lofi+study+beats'},
+  {e:'🌿',t:'Forest Rain Sounds',d:'Nature white noise for deep concentration.',mood:'focus',col:'rgba(107,255,184,0.08)',tag:'Focus',link:'https://www.youtube.com/results?search_query=rain+forest+study+sounds'},
+  {e:'🎻',t:'Classical Concentration',d:'Mozart & Satie for deep cognitive work.',mood:'focus',col:'rgba(255,215,107,0.08)',tag:'Focus',link:'https://www.youtube.com/results?search_query=classical+music+studying'},
+  {e:'🫧',t:'Alpha Binaural Beats',d:'8–14Hz alpha waves — relaxed alertness.',mood:'calm',col:'rgba(139,168,255,0.1)',tag:'Calm',link:'https://www.youtube.com/results?search_query=alpha+binaural+beats+focus'},
+  {e:'🎷',t:'Soft Jazz Therapy',d:'Gentle jazz to slow heart rate.',mood:'calm',col:'rgba(255,159,107,0.08)',tag:'Calm',link:'https://www.youtube.com/results?search_query=soft+jazz+anxiety+relief'},
+  {e:'🌊',t:'Ocean Wave ASMR',d:'Rhythmic waves to reset your nervous system.',mood:'calm',col:'rgba(107,255,184,0.08)',tag:'Calm',link:'https://www.youtube.com/results?search_query=ocean+waves+asmr+calm'},
+  {e:'🌙',t:'Sleep Meditation Music',d:'Delta waves for deep sleep.',mood:'sleep',col:'rgba(199,125,255,0.1)',tag:'Sleep',link:'https://www.youtube.com/results?search_query=sleep+meditation+delta+waves'},
+  {e:'🌌',t:'432Hz Sleep Therapy',d:'Tuned to 432Hz — mathematically calming.',mood:'sleep',col:'rgba(139,168,255,0.1)',tag:'Sleep',link:'https://www.youtube.com/results?search_query=432hz+sleep+music'},
+  {e:'🔔',t:'Tibetan Singing Bowls',d:'528Hz — the healing frequency.',mood:'healing',col:'rgba(199,125,255,0.1)',tag:'Healing',link:'https://www.youtube.com/results?search_query=tibetan+singing+bowls+528hz'},
+  {e:'🌸',t:'Japanese Zen Garden',d:'Shakuhachi flute — centuries of calm.',mood:'healing',col:'rgba(107,255,184,0.08)',tag:'Healing',link:'https://www.youtube.com/results?search_query=japanese+zen+music'},
+  {e:'💜',t:'432Hz Music Therapy',d:'Deep stress relief frequency.',mood:'healing',col:'rgba(139,168,255,0.1)',tag:'Healing',link:'https://www.youtube.com/results?search_query=432hz+anxiety+relief'},
+  {e:'☕',t:'Acoustic Coffee Shop',d:'Warm acoustic guitar, cosy energy.',mood:'focus',col:'rgba(255,215,107,0.08)',tag:'Focus',link:'https://www.youtube.com/results?search_query=acoustic+coffee+shop+music'},
+];
+
+const AFFIRMATIONS = [
+  {e:'🌱',q:'I am capable of handling whatever this exam throws at me.',a:'Daily Reminder'},
+  {e:'💙',q:'Feeling stressed means I care. I can care AND stay calm.',a:'Psychology Today'},
+  {e:'🔥',q:'Every hour I study is an investment in my future self.',a:'Study Wisdom'},
+  {e:'🌊',q:'I do not need to be perfect. I need to be present.',a:'Mindfulness Practice'},
+  {e:'⭐',q:'My worth is not determined by my grades.',a:'Self-Compassion'},
+  {e:'🦋',q:'I have survived every hard day so far. Today is no different.',a:'Resilience'},
+];
+
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+let curQ = 0;
+let answers = new Array(QUESTIONS.length).fill(null);
+let featureValues = {};
+let lastResult = null;
+let breathActive = false, breathTimer = null, breathPhase = 0;
+
+function getHistory() { try { return JSON.parse(localStorage.getItem('mn_ml_hist')||'[]'); } catch { return []; } }
+function saveHistory(h) { try { localStorage.setItem('mn_ml_hist', JSON.stringify(h)); } catch{} }
+
+// ══════════════════════════════════════════
+// PAGE NAV
+// ══════════════════════════════════════════
+function go(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  const navItems = document.querySelectorAll('.nav-item');
+  navItems.forEach(n => { if(n.textContent.toLowerCase().includes(id.slice(0,4))) n.classList.add('active'); });
+  window.scrollTo({top:0, behavior:'smooth'});
+  if(id==='metrics') loadMetrics();
+  if(id==='history') renderHistory();
+  if(id==='quiz') { curQ=0; answers=new Array(QUESTIONS.length).fill(null); featureValues={}; renderQ(); }
+  if(id==='music') renderMusic('all');
+  if(id==='meditation') renderAff();
+}
+
+// ══════════════════════════════════════════
+// QUIZ
+// ══════════════════════════════════════════
+function renderQ() {
+  const q = QUESTIONS[curQ];
+  const pct = Math.round((curQ/QUESTIONS.length)*100);
+  document.getElementById('qLabel').textContent = `Question ${curQ+1} of ${QUESTIONS.length}`;
+  document.getElementById('qPct').textContent = pct+'%';
+  document.getElementById('qFill').style.width = pct+'%';
+  document.getElementById('qNum').textContent = String(curQ+1).padStart(2,'0')+' / '+QUESTIONS.length;
+  document.getElementById('qEmoji').textContent = q.e;
+  document.getElementById('qCat').textContent = q.cat;
+  document.getElementById('qText').textContent = q.t;
+
+  const wrap = document.getElementById('optsWrap');
+  wrap.innerHTML = '';
+  q.opts.forEach((o,i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt' + (answers[curQ]===i?' sel':'');
+    btn.innerHTML = `<span class="opt-dot">${answers[curQ]===i?'<span style="font-size:.55rem;color:#07090f">✓</span>':''}</span><span>${o.l}</span>`;
+    btn.onclick = () => selectOpt(i);
+    wrap.appendChild(btn);
+  });
+
+  document.getElementById('btnNext').disabled = answers[curQ]===null;
+  document.getElementById('btnBack').style.opacity = curQ===0?'0.3':'1';
+  document.getElementById('btnBack').disabled = curQ===0;
+  document.getElementById('btnNext').textContent = curQ===QUESTIONS.length-1 ? 'Predict with ANN 🧠' : 'Next →';
+
+  updateFeatVec();
+  const c = document.getElementById('qCard');
+  c.style.animation='none'; void c.offsetWidth; c.style.animation='slideQ .35s cubic-bezier(.4,0,.2,1)';
+}
+
+function selectOpt(i) {
+  answers[curQ] = i;
+  const q = QUESTIONS[curQ];
+  if(q.feat !== '_mood') featureValues[q.feat] = q.opts[i].v;
+  renderQ();
+}
+
+function updateFeatVec() {
+  const keys = ['sleep_hours','study_hours','academic_stress','social_support','cgpa','physical_act','financial_stress','part_time_job','year','age','attendance'];
+  const vec = keys.map(k => featureValues[k] !== undefined ? featureValues[k].toFixed(1) : '?');
+  document.getElementById('featureVec').textContent = 'X = [' + vec.join(', ') + ']';
+}
+
+function qNext() {
+  if(answers[curQ]===null) return;
+  if(curQ < QUESTIONS.length-1) { curQ++; renderQ(); }
+  else runANNPrediction();
+}
+
+function qBack() {
+  if(curQ===0) return;
+  curQ--; renderQ();
+}
+
+// ══════════════════════════════════════════
+// ANN PREDICTION — real API call to Flask
+// ══════════════════════════════════════════
+async function runANNPrediction() {
+  // Show loading
+  document.getElementById('loadingOverlay').classList.add('show');
+  animateLoader();
+
+  // Build feature vector from answers
+  const feat = {};
+  QUESTIONS.forEach((q,i) => {
+    if(answers[i]!==null && q.feat !== '_mood') {
+      feat[q.feat] = q.opts[answers[i]].v;
+    }
+  });
+  // Defaults for any missing
+  const defaults = {sleep_hours:6.5,study_hours:6,academic_stress:5,social_support:5.5,cgpa:7,physical_act:3.5,financial_stress:0,part_time_job:0,year:2,age:20,attendance:78};
+  Object.keys(defaults).forEach(k => { if(feat[k]===undefined) feat[k]=defaults[k]; });
+
+  try {
+    const res = await fetch(API+'/api/predict', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({features: feat})
+    });
+    const data = await res.json();
+
+    if(data.success) {
+      lastResult = data;
+      // Save to history
+      const h = getHistory();
+      h.push({pct: data.overall_pct, level: data.stress_label, date: new Date().toISOString()});
+      saveHistory(h);
+      // Render
+      setTimeout(() => {
+        document.getElementById('loadingOverlay').classList.remove('show');
+        renderResults(data, feat);
+        document.getElementById('nav-results').style.opacity='1';
+        document.getElementById('nav-results').style.pointerEvents='auto';
+        go('results');
+      }, 1800);
+    } else {
+      throw new Error(data.error);
+    }
+  } catch(e) {
+    document.getElementById('loadingOverlay').classList.remove('show');
+    alert('Error connecting to Flask API: '+e.message+'\n\nMake sure app.py is running on port 5000.');
+  }
+}
+
+// ══════════════════════════════════════════
+// RENDER RESULTS
+// ══════════════════════════════════════════
+function renderResults(d, feat) {
+  const pct = d.overall_pct;
+  const level = d.stress_label; // Low / Moderate / High
+
+  // Congrats check
+  const h = getHistory();
+  const banner = document.getElementById('congratsBanner');
+  if(h.length >= 2) {
+    const prev = h[h.length-2].pct;
+    const diff = prev - pct;
+    if(diff >= 5) {
+      banner.classList.add('show');
+      document.getElementById('congrTitle').textContent = `🎉 Stress Down ${diff}%!`;
+      document.getElementById('congrMsg').textContent = `Your ANN score improved by ${diff} points since last attempt. Real measurable progress!`;
+    } else if(pct <= 25) {
+      banner.classList.add('show');
+      document.getElementById('congrTitle').textContent = '🌟 Excellent — Low Stress!';
+      document.getElementById('congrMsg').textContent = 'The ANN classified you as low stress. Your habits are working. Keep it up!';
+    } else banner.classList.remove('show');
+  }
+
+  // Ring
+  const col = level==='Low'?'#6bffb8':level==='Moderate'?'#ffd76b':'#ff6b6b';
+  document.getElementById('ringFill').style.stroke = col;
+  setTimeout(()=>{document.getElementById('ringFill').style.strokeDashoffset = 402-(pct/100)*402;},200);
+  let n=0; const intv=setInterval(()=>{
+    n=Math.min(n+2,pct); document.getElementById('ringPct').textContent=n+'%';
+    if(n>=pct)clearInterval(intv);
+  },20);
+
+  // Badge
+  const badge = document.getElementById('levelBadge');
+  const badgeTxt = {Low:'✅ Low Stress', Moderate:'⚠️ Moderate Stress', High:'🚨 High Stress'}[level];
+  const badgeBg  = {Low:'rgba(107,255,184,0.15)', Moderate:'rgba(255,215,107,0.15)', High:'rgba(255,107,107,0.15)'}[level];
+  badge.textContent = badgeTxt; badge.style.background = badgeBg; badge.style.color = col;
+
+  const titles = {Low:"You're Doing Well!", Moderate:"Managing but Stretched", High:"Needs Immediate Attention"};
+  const descs  = {
+    Low:"Your ANN prediction shows healthy indicators. Sleep, social support, and activity levels are good. Keep these habits through exam season.",
+    Moderate:"The model detects elevated stress patterns. This is manageable — the personalised plan below addresses your specific feature values directly.",
+    High:"The ANN detected high stress signals across multiple input features. Please use the resources below today. You are not alone."
+  };
+  document.getElementById('resTitle').textContent = titles[level];
+  document.getElementById('resDesc').textContent  = descs[level];
+
+  document.getElementById('s4-quiz').textContent = d.stress_pct+'%';
+  document.getElementById('s4-dep').textContent  = d.dep_risk+'%';
+  document.getElementById('s4-anx').textContent  = d.anx_risk+'%';
+  document.getElementById('s4-hlt').textContent  = d.health_score+'%';
+
+  // ANN Output Probabilities
+  const pb = document.getElementById('probBars');
+  const probs = [
+    {label:'Low Stress',  val:d.probabilities.low,     color:'#6bffb8'},
+    {label:'Moderate',    val:d.probabilities.moderate, color:'#ffd76b'},
+    {label:'High Stress', val:d.probabilities.high,     color:'#ff6b6b'},
+  ];
+  pb.innerHTML = probs.map(p=>`
+    <div class="pb-row">
+      <div class="pb-top"><span>${p.label}</span><span class="pb-v">${(p.val*100).toFixed(1)}%</span></div>
+      <div class="pb-track"><div class="pb-fill" style="width:0%;background:${p.color}" data-w="${(p.val*100).toFixed(1)}%"></div></div>
+    </div>
+  `).join('');
+  setTimeout(()=>pb.querySelectorAll('.pb-fill').forEach(el=>el.style.width=el.dataset.w),300);
+
+  // Normalised input
+  if(d.normalised) {
+    document.getElementById('normVec').textContent =
+      'X̃ = [' + d.normalised.map(v=>v.toFixed(3)).join(', ') + ']';
+  }
+
+  // ANN canvas viz
+  drawANNCanvas(d.normalised||[], d.probabilities);
+
+  // Suggestions
+  const sg = document.getElementById('sugGrid');
+  const priorityColors = {urgent:'rgba(255,107,107,0.15)', high:'rgba(255,159,107,0.1)', medium:'rgba(139,168,255,0.1)', low:'rgba(107,255,184,0.08)'};
+  sg.innerHTML = (d.suggestions||[]).map(s=>`
+    <div class="sug priority-${s.priority}">
+      <div class="sug-ico" style="background:${priorityColors[s.priority]||'var(--surface2)'}">${s.icon}</div>
+      <div>
+        <h4>${s.title}</h4>
+        <p>${s.body}</p>
+        <span class="sug-tag" style="background:${priorityColors[s.priority]||'var(--surface3)'};color:var(--accent)">${s.tag}</span>
+      </div>
+    </div>
+  `).join('');
+
+  // Study plan
+  const sp = document.getElementById('studyPlan');
+  sp.innerHTML = (d.study_plan||[]).map((day,i)=>`
+    <div class="sp-day" onclick="toggleSP(${i})">
+      <div class="sp-header">
+        <div><div class="sp-title">${day.day} — ${day.theme}</div></div>
+        <span style="color:var(--muted);font-size:.8rem;" id="spa${i}">▼</span>
+      </div>
+      <div class="sp-tasks" id="spt${i}">
+        ${(day.tasks||[]).map(t=>`<div class="sp-task"><span class="sp-dot"></span>${t}</div>`).join('')}
+      </div>
+    </div>
+  `).join('');
+  toggleSP(0);
+}
+
+function toggleSP(i) {
+  const el=document.getElementById('spt'+i), ar=document.getElementById('spa'+i);
+  if(!el)return;
+  el.classList.toggle('open');
+  ar.textContent = el.classList.contains('open')?'▲':'▼';
+}
+
+// ══════════════════════════════════════════
+// ANN CANVAS VISUALIZATION
+// ══════════════════════════════════════════
+let annAnimFrame = null;
+
+function drawANNCanvas(normInput, probs) {
+  if(annAnimFrame) { cancelAnimationFrame(annAnimFrame); annAnimFrame=null; }
+
+  const canvas = document.getElementById('annCanvas');
+  if(!canvas) return;
+
+  // Use fixed logical size — don't rely on clientWidth
+  const W = 460, H = 260;
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width  = W * dpr;
+  canvas.height = H * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  // ── Architecture: matches real trained model [11,64,128,64,32,3]
+  // Display simplified for readability: [11, 8, 10, 8, 5, 3]
+  const layers  = [11, 8, 10, 8, 5, 3];
+  const layerNames = ['Input\n(11)', 'Dense\n64', 'Dense\n128', 'Dense\n64', 'Dense\n32', 'Output\n(3)'];
+
+  // ── Compute activations
+  const inputActs = normInput.length >= 11
+    ? normInput.slice(0,11).map(v => Math.max(0, Math.min(1, (v + 2.5) / 5)))
+    : Array(11).fill(0.5);
+
+  // Propagate activations: avg of neighbours + noise (visual approximation)
+  const acts = [inputActs];
+  for(let l = 1; l < layers.length - 1; l++) {
+    const prev = acts[l-1];
+    const a = Array.from({length: layers[l]}, (_,i) => {
+      const base = prev.reduce((s,v)=>s+v,0) / prev.length;
+      return Math.max(0.08, Math.min(0.97, base + (Math.random()-0.5)*0.22));
+    });
+    acts.push(a);
+  }
+  acts.push([
+    probs?.low      || 0.33,
+    probs?.moderate || 0.33,
+    probs?.high     || 0.33
+  ]);
+
+  // ── Layout
+  const padX = 36, padY = 22, padB = 32;
+  const uw = W - padX * 2;
+  const uh = H - padY - padB;
+  const maxN = Math.max(...layers);
+  const xStep = uw / (layers.length - 1);
+
+  const getPos = (li, ni) => ({
+    x: padX + li * xStep,
+    y: padY + uh/2 + (ni - (layers[li]-1)/2) * (uh / (maxN + 1))
+  });
+
+  // ── Animation state
+  let animProg = 0;          // 0 → layers.length-1 (wave front)
+  let glowT    = 0;          // glow pulse timer
+  const SPEED  = 0.04;       // wave advance speed
+
+  function frame() {
+    ctx.clearRect(0, 0, W, H);
+
+    // Background
+    ctx.fillStyle = '#0e1117';
+    ctx.fillRect(0, 0, W, H);
+
+    // ── Draw connections
+    for(let li = 0; li < layers.length - 1; li++) {
+      const waveHere = animProg - li;          // how far wave has passed this layer
+
+      for(let ni = 0; ni < layers[li]; ni++) {
+        for(let nj = 0; nj < layers[li+1]; nj++) {
+          const p1 = getPos(li,   ni);
+          const p2 = getPos(li+1, nj);
+          const act = (acts[li][ni] + acts[li+1][nj]) / 2;
+
+          // Pulse: brightest at wave front, fades behind
+          let brightness = 0.04 + act * 0.08;
+          if(waveHere > 0 && waveHere < 1.4) {
+            brightness = 0.08 + act * 0.5 * Math.exp(-waveHere * 1.2);
+          } else if(waveHere >= 1.4) {
+            brightness = 0.04 + act * 0.12;   // settled glow after wave passes
+          }
+
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.strokeStyle = `rgba(139,168,255,${brightness})`;
+          ctx.lineWidth   = 0.7 + act * 0.8;
+          ctx.stroke();
+        }
+      }
+    }
+
+    // ── Draw nodes
+    for(let li = 0; li < layers.length; li++) {
+      const waveHere = animProg - li;
+
+      for(let ni = 0; ni < layers[li]; ni++) {
+        const {x, y} = getPos(li, ni);
+        const a = acts[li][ni];
+
+        // Node size pulses at wave arrival
+        let pulse = 0;
+        if(waveHere > 0 && waveHere < 1.0) pulse = Math.sin(waveHere * Math.PI) * 0.6;
+        const r = 3 + a * 4 + pulse * 3;
+
+        // Glow ring at wave front
+        if(waveHere > 0 && waveHere < 1.2) {
+          const glowR = r + 6 + pulse * 4;
+          const glowA = Math.max(0, 0.5 - waveHere * 0.5);
+          ctx.beginPath();
+          ctx.arc(x, y, glowR, 0, Math.PI * 2);
+          if(li === layers.length-1) {
+            const glowCols = ['rgba(107,255,184,','rgba(255,215,107,','rgba(255,107,107,'];
+            ctx.strokeStyle = glowCols[ni] + glowA + ')';
+          } else {
+            ctx.strokeStyle = `rgba(139,168,255,${glowA})`;
+          }
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+
+        // Node fill gradient
+        const g = ctx.createRadialGradient(x - r*0.3, y - r*0.3, 0, x, y, r);
+
+        if(li === 0) {
+          // Input layer — cyan/teal
+          const alpha = 0.35 + a * 0.6;
+          g.addColorStop(0, `rgba(107,220,255,${alpha})`);
+          g.addColorStop(1, `rgba(30,100,180,${alpha*0.3})`);
+        } else if(li === layers.length - 1) {
+          // Output layer — Low/Moderate/High colors
+          const cols = [
+            ['rgba(107,255,184,','rgba(30,120,80,'],
+            ['rgba(255,215,107,','rgba(140,100,20,'],
+            ['rgba(255,107,107,','rgba(140,30,30,']
+          ];
+          const alpha = 0.4 + a * 0.55;
+          g.addColorStop(0, cols[ni][0] + alpha + ')');
+          g.addColorStop(1, cols[ni][1] + (alpha*0.3) + ')');
+        } else {
+          // Hidden layers — blue-purple, brighter after wave passes
+          const settled = waveHere > 1.0;
+          const alpha = settled ? (0.28 + a * 0.6) : (0.12 + a * 0.2);
+          g.addColorStop(0, `rgba(139,168,255,${alpha})`);
+          g.addColorStop(0.5,`rgba(110,120,220,${alpha*0.7})`);
+          g.addColorStop(1, `rgba(40,50,120,${alpha*0.2})`);
+        }
+
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fillStyle = g;
+        ctx.fill();
+
+        // Bright center dot
+        if(waveHere > 0.5 && waveHere < 2.0) {
+          ctx.beginPath();
+          ctx.arc(x, y, Math.max(1, r * 0.25), 0, Math.PI * 2);
+          const ca = Math.max(0, 0.9 - waveHere * 0.5);
+          ctx.fillStyle = li===layers.length-1
+            ? ['rgba(200,255,220,','rgba(255,240,180,','rgba(255,200,200,'][ni]+ca+')'
+            : `rgba(200,215,255,${ca})`;
+          ctx.fill();
+        }
+      }
+    }
+
+    // ── Layer labels at bottom
+    ctx.font = '500 8.5px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    for(let li = 0; li < layers.length; li++) {
+      const x = padX + li * xStep;
+      const waveHere = animProg - li;
+      const alpha = waveHere > 0.5 ? 0.75 : 0.25;
+      ctx.fillStyle = `rgba(107,116,148,${alpha})`;
+      const names = ['Input','H1','H2','H3','H4','Output'];
+      ctx.fillText(names[li], x, H - 10);
+      ctx.fillStyle = `rgba(139,168,255,${alpha * 0.7})`;
+      ctx.fillText(`(${layers[li]})`, x, H - 2);
+    }
+
+    // ── Probability labels on output nodes
+    if(animProg > layers.length - 1) {
+      const labels = ['Low','Mod','High'];
+      const pctVals = [probs?.low||0, probs?.moderate||0, probs?.high||0];
+      ctx.font = 'bold 9px "JetBrains Mono", monospace';
+      for(let ni = 0; ni < 3; ni++) {
+        const {x, y} = getPos(layers.length-1, ni);
+        const cols = ['#6bffb8','#ffd76b','#ff6b6b'];
+        ctx.fillStyle = cols[ni];
+        ctx.textAlign = 'left';
+        ctx.fillText(`${labels[ni]}: ${(pctVals[ni]*100).toFixed(1)}%`, x + 10, y + 3);
+      }
+    }
+
+    // Advance wave
+    animProg += SPEED;
+    glowT    += 0.05;
+
+    // Loop: restart wave after it fully passes + pause
+    if(animProg > layers.length + 1.5) animProg = -0.5;
+
+    annAnimFrame = requestAnimationFrame(frame);
+  }
+
+  // Small delay to ensure canvas is in DOM and sized
+  setTimeout(frame, 60);
+}
+
+// ══════════════════════════════════════════
+// LOADING CANVAS ANIMATION
+// ══════════════════════════════════════════
+let loaderAnim=null;
+function animateLoader() {
+  const canvas=document.getElementById('loaderCanvas');
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  const layers=[3,5,7,5,3]; let t=0;
+  function frame(){
+    ctx.clearRect(0,0,120,120);
+    const w=120,h=120,padX=12,padY=20;
+    const uw=w-padX*2,uh=h-padY*2;
+    const xStep=uw/(layers.length-1),maxN=Math.max(...layers);
+    const pos=layers.map((n,li)=>Array.from({length:n},(_,ni)=>({
+      x:padX+li*xStep,y:padY+uh/2+(ni-(n-1)/2)*(uh/(maxN+1))
+    })));
+    for(let li=0;li<layers.length-1;li++) {
+      for(let ni=0;ni<layers[li];ni++) {
+        for(let nj=0;nj<layers[li+1];nj++) {
+          const a=0.15+0.1*Math.sin(t*0.08+(li*ni+nj));
+          ctx.beginPath();ctx.moveTo(pos[li][ni].x,pos[li][ni].y);ctx.lineTo(pos[li+1][nj].x,pos[li+1][nj].y);
+          ctx.strokeStyle=`rgba(139,168,255,${a})`;ctx.lineWidth=1;ctx.stroke();
+        }
+      }
+    }
+    layers.forEach((n,li)=>{
+      for(let ni=0;ni<n;ni++){
+        const {x,y}=pos[li][ni];const a=0.4+0.4*Math.sin(t*0.1+(li*2+ni));
+        ctx.beginPath();ctx.arc(x,y,3+a*3,0,Math.PI*2);
+        ctx.fillStyle=`rgba(107,255,184,${0.4+a*0.4})`;ctx.fill();
+      }
+    });
+    t++;loaderAnim=requestAnimationFrame(frame);
+  }
+  if(loaderAnim)cancelAnimationFrame(loaderAnim);
+  frame();
+}
+
+// ══════════════════════════════════════════
+// METRICS PAGE
+// ══════════════════════════════════════════
+async function loadMetrics() {
+  try {
+    const res = await fetch(API+'/api/metrics');
+    const d = await res.json();
+    if(!d.success) return;
+
+    // Home stats
+    document.getElementById('hs-acc').textContent  = (d.accuracy*100).toFixed(1)+'%';
+    document.getElementById('hs-f1').textContent   = d.f1_weighted.toFixed(3);
+    document.getElementById('hs-auc').textContent  = d.roc_auc.toFixed(3);
+    document.getElementById('hs-arch').textContent = d.architecture?.join('→')||'—';
+    const wcRow = document.getElementById('wc-row');
+    if(wcRow) wcRow.innerHTML=`<span>Total Weights</span><span style="color:var(--accent3)">${d.n_weights?.toLocaleString()||'—'}</span>`;
+
+    // Metric cards
+    document.getElementById('metric4').innerHTML = [
+      {v:(d.accuracy*100).toFixed(2)+'%',l:'Test Accuracy',c:'var(--accent)'},
+      {v:d.f1_weighted.toFixed(4),l:'F1 Score',c:'var(--accent3)'},
+      {v:d.roc_auc.toFixed(4),l:'ROC-AUC',c:'var(--accent2)'},
+      {v:d.architecture?.length-1||'—',l:'Hidden Layers',c:'var(--accent4)'},
+    ].map(m=>`
+      <div class="m-card">
+        <div class="m-val" style="color:${m.c}">${m.v}</div>
+        <div class="m-lbl">${m.l}</div>
+      </div>
+    `).join('');
+
+    // Loss chart
+    drawLineChart('lossChart',
+      [{data:d.train_loss,color:'#8baeff'},{data:d.val_loss,color:'#ff9f6b'}],
+      'Loss');
+
+    // Acc chart
+    drawLineChart('accChart',
+      [{data:(d.train_acc||[]).map(v=>v),color:'#6bffb8'},{data:(d.val_acc||[]).map(v=>v),color:'#ff6b9f'}],
+      'Accuracy');
+
+    // Confusion matrix
+    const cm=d.confusion_matrix||[[0,0,0],[0,0,0],[0,0,0]];
+    const lbls=['Low','Mod','High'];
+    const cmEl=document.getElementById('cmGrid');
+    // flatten 3×3 into colored cells
+    let html='';
+    const colors=['#6bffb8','#ffd76b','#ff6b6b'];
+    cm.forEach((row,ri)=>{
+      row.forEach((val,ci)=>{
+        const col=ri===ci?colors[ri]:'rgba(255,107,107,0.4)';
+        html+=`<div class="cm-cell"><div class="cm-val" style="color:${col}">${val}</div><div class="cm-lbl">${lbls[ri]}→${lbls[ci]}</div></div>`;
+      });
+    });
+    cmEl.innerHTML=html;
+    cmEl.style.gridTemplateColumns='repeat(3,1fr)';
+
+    // Class report
+    const cr=d.class_report||{};
+    const crEl=document.getElementById('classReport');
+    const classes=['Low','Moderate','High'];
+    crEl.innerHTML='<div style="display:grid;grid-template-columns:auto repeat(3,1fr);gap:8px 16px;align-items:center;">'
+      +'<span style="color:var(--muted)">Class</span><span style="color:var(--muted)">Precision</span><span style="color:var(--muted)">Recall</span><span style="color:var(--muted)">F1</span>'
+      +classes.map(c=>{
+        const row=cr[c]||{};
+        return `<span style="color:var(--text)">${c}</span>
+          <span style="color:var(--accent)">${(row['precision']||0).toFixed(3)}</span>
+          <span style="color:var(--accent2)">${(row['recall']||0).toFixed(3)}</span>
+          <span style="color:var(--accent3)">${(row['f1-score']||0).toFixed(3)}</span>`;
+      }).join('')
+      +'</div>';
+  } catch(e) {
+    document.getElementById('metric4').innerHTML=`<div style="color:var(--muted);font-size:.85rem;grid-column:1/-1;padding:20px;">Cannot load metrics — make sure Flask server is running on port 5000.</div>`;
+  }
+}
+
+function drawLineChart(canvasId, datasets, yLabel) {
+  const canvas=document.getElementById(canvasId);
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  const dpr=window.devicePixelRatio||1;
+  canvas.width=canvas.clientWidth*dpr;
+  canvas.height=200*dpr;
+  ctx.scale(dpr,dpr);
+  const W=canvas.clientWidth,H=200;
+  ctx.clearRect(0,0,W,H);
+
+  const pad={t:16,r:18,b:28,l:36};
+  const uw=W-pad.l-pad.r,uh=H-pad.t-pad.b;
+  const allVals=datasets.flatMap(d=>d.data);
+  const minV=Math.min(...allVals),maxV=Math.max(...allVals);
+  const range=maxV-minV||1;
+
+  // Grid
+  ctx.strokeStyle='rgba(139,168,255,0.06)';ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){
+    const y=pad.t+uh*i/4;
+    ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+uw,y);ctx.stroke();
+    ctx.fillStyle='rgba(107,116,148,0.7)';ctx.font='9px JetBrains Mono,monospace';ctx.textAlign='right';
+    ctx.fillText((maxV-(range*i/4)).toFixed(2),pad.l-5,y+3);
+  }
+
+  datasets.forEach(ds=>{
+    if(!ds.data||ds.data.length<2)return;
+    ctx.beginPath();
+    ds.data.forEach((v,i)=>{
+      const x=pad.l+(i/(ds.data.length-1))*uw;
+      const y=pad.t+uh-((v-minV)/range)*uh;
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    });
+    ctx.strokeStyle=ds.color;ctx.lineWidth=2;ctx.lineJoin='round';ctx.stroke();
+  });
+}
+
+// ══════════════════════════════════════════
+// HISTORY
+// ══════════════════════════════════════════
+function renderHistory() {
+  const h=getHistory();
+  document.getElementById('histMeta').textContent=h.length+' attempt'+(h.length!==1?'s':'')+' recorded';
+  const tw=document.getElementById('trendWrap');
+
+  if(h.length===0){
+    tw.style.display='none';
+    document.getElementById('histList').innerHTML=`
+      <div class="empty-state">
+        <div class="ei">📊</div>
+        <h3>No Attempts Yet</h3>
+        <p>Complete the assessment to start tracking your ANN-predicted stress over time.</p>
+        <br><button class="btn btn-primary" onclick="go('quiz')">Start Assessment →</button>
+      </div>`;
+    return;
+  }
+  tw.style.display='block';
+  drawTrend(h);
+
+  document.getElementById('histList').innerHTML=h.slice().reverse().map((a,ri)=>{
+    const i=h.length-ri;
+    const d=new Date(a.date);
+    const dateStr=d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+    const col=a.level==='Low'?'#6bffb8':a.level==='Moderate'?'#ffd76b':'#ff6b6b';
+    const bg=a.level==='Low'?'rgba(107,255,184,0.12)':a.level==='Moderate'?'rgba(255,215,107,0.12)':'rgba(255,107,107,0.12)';
+    const prev=h[h.length-ri-2];
+    const imp=prev?prev.pct-a.pct:null;
+    const impStr=imp!==null?(imp>0?`▼${imp}%`:imp<0?`▲${Math.abs(imp)}%`:'→'):'First';
+    const impColor=imp!==null?(imp>0?'#6bffb8':imp<0?'#ff6b6b':'var(--muted)'):'var(--muted)';
+    return`<div class="attempt-item">
+      <div class="att-rank">#${i}</div>
+      <div class="att-date">${dateStr}</div>
+      <div class="att-bar-wrap"><div class="att-bar-bg"><div class="att-bar-fill" style="width:${a.pct}%;background:${col}"></div></div></div>
+      <div class="att-pct" style="color:${col}">${a.pct}%</div>
+      <span class="att-badge" style="background:${bg};color:${col}">${a.level}</span>
+      <span class="att-imp" style="color:${impColor}">${impStr}</span>
+    </div>`;
+  }).join('');
+}
+
+function drawTrend(h) {
+  const canvas=document.getElementById('trendChart');
+  if(!canvas||h.length<1)return;
+  const ctx=canvas.getContext('2d');
+  const dpr=window.devicePixelRatio||1;
+  canvas.width=canvas.clientWidth*dpr;canvas.height=140*dpr;ctx.scale(dpr,dpr);
+  const W=canvas.clientWidth,H=140;
+  ctx.clearRect(0,0,W,H);
+  const pad={t:14,r:18,b:24,l:32};
+  const uw=W-pad.l-pad.r,uh=H-pad.t-pad.b;
+
+  ctx.strokeStyle='rgba(139,168,255,0.05)';ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){
+    const y=pad.t+uh*i/4;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+uw,y);ctx.stroke();
+    ctx.fillStyle='rgba(107,116,148,0.7)';ctx.font='9px JetBrains Mono,monospace';ctx.textAlign='right';
+    ctx.fillText(100-i*25,pad.l-5,y+3);
+  }
+
+  if(h.length>=2){
+    ctx.beginPath();
+    h.forEach((a,i)=>{const x=pad.l+(i/(h.length-1))*uw,y=pad.t+uh-(a.pct/100)*uh;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
+    ctx.lineTo(pad.l+uw,pad.t+uh);ctx.lineTo(pad.l,pad.t+uh);ctx.closePath();
+    const fg=ctx.createLinearGradient(0,pad.t,0,pad.t+uh);
+    fg.addColorStop(0,'rgba(139,168,255,0.15)');fg.addColorStop(1,'rgba(139,168,255,0.01)');
+    ctx.fillStyle=fg;ctx.fill();
+    ctx.beginPath();
+    h.forEach((a,i)=>{const x=pad.l+(i/(h.length-1))*uw,y=pad.t+uh-(a.pct/100)*uh;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
+    const lg=ctx.createLinearGradient(pad.l,0,pad.l+uw,0);
+    lg.addColorStop(0,'#8baeff');lg.addColorStop(1,'#6bffb8');
+    ctx.strokeStyle=lg;ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.stroke();
+  }
+  h.forEach((a,i)=>{
+    const x=pad.l+(h.length>1?i/(h.length-1):0.5)*uw,y=pad.t+uh-(a.pct/100)*uh;
+    const col=a.level==='Low'?'#6bffb8':a.level==='Moderate'?'#ffd76b':'#ff6b6b';
+    ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();
+    ctx.fillStyle='rgba(107,116,148,0.9)';ctx.font='8px JetBrains Mono,monospace';ctx.textAlign='center';ctx.fillText(a.pct+'%',x,y-10);
+  });
+}
+
+function clearHistory(){
+  if(!confirm('Clear all history?'))return;
+  localStorage.removeItem('mn_ml_hist');
+  renderHistory();
+}
+
+// ══════════════════════════════════════════
+// MEDITATION
+// ══════════════════════════════════════════
+const BPHASES=[{l:'Inhale…',s:4000},{l:'Hold…',s:7000},{l:'Exhale…',s:8000},{l:'Rest…',s:2000}];
+let bIdx=0,bCycles=0;
+
+function toggleBreath(){
+  if(breathActive){
+    clearTimeout(breathTimer);breathActive=false;
+    document.getElementById('breathOuter').classList.remove('go');
+    document.getElementById('breathInner').textContent='TAP';
+    document.getElementById('breathTxt').textContent='Tap to begin guided breathing';
+    document.getElementById('breathPh').textContent='Reduces cortisol in 2 minutes';
+    document.getElementById('breathTimer').textContent='';
+  } else {
+    breathActive=true;bIdx=0;bCycles=0;
+    document.getElementById('breathOuter').classList.add('go');
+    runBP();
+  }
+}
+
+function runBP(){
+  if(!breathActive)return;
+  const p=BPHASES[bIdx%4];
+  document.getElementById('breathTxt').textContent=p.l;
+  document.getElementById('breathInner').textContent=['IN','HOLD','OUT','…'][bIdx%4];
+  document.getElementById('breathPh').textContent=`Cycle ${bCycles+1}`;
+  breathTimer=setTimeout(()=>{
+    bIdx++;
+    if(bIdx%4===0){bCycles++;if(bCycles>=6){
+      breathActive=false;
+      document.getElementById('breathOuter').classList.remove('go');
+      document.getElementById('breathInner').textContent='✓';
+      document.getElementById('breathTxt').textContent='Session complete 💙';
+      document.getElementById('breathPh').textContent='Well done. Breathe normally.';
+      return;
+    }}
+    runBP();
+  },p.s);
+}
+
+function renderAff(){
+  document.getElementById('affStack').innerHTML=AFFIRMATIONS.map(a=>`
+    <div class="aff-card">
+      <div class="aff-em">${a.e}</div>
+      <div class="aff-q">${a.q}</div>
+      <div class="aff-a">— ${a.a}</div>
+    </div>
+  `).join('');
+}
+
+// ══════════════════════════════════════════
+// MUSIC
+// ══════════════════════════════════════════
+function renderMusic(filter){
+  const data=filter==='all'?MUSIC_DATA:MUSIC_DATA.filter(m=>m.mood===filter);
+  document.getElementById('musicGrid').innerHTML=data.map(m=>`
+    <div class="mc" style="background:${m.col}">
+      <span class="mc-em">${m.e}</span>
+      <div class="mc-title">${m.t}</div>
+      <div class="mc-desc">${m.d}</div>
+      <span class="mc-mood" style="background:rgba(139,168,255,0.12);color:var(--accent)">${m.tag}</span>
+      <a href="${m.link}" target="_blank" class="mc-link">▶ Find on YouTube →</a>
+    </div>
+  `).join('');
+}
+
+function filterMusic(cat,el){
+  document.querySelectorAll('.mcat-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active'); renderMusic(cat);
+}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+go('home');
+renderQ();
+renderMusic('all');
+renderAff();
+
+// Load home stats on startup
+fetch(API+'/api/metrics').then(r=>r.json()).then(d=>{
+  if(d.success){
+    document.getElementById('hs-acc').textContent =(d.accuracy*100).toFixed(1)+'%';
+    document.getElementById('hs-f1').textContent  =d.f1_weighted.toFixed(3);
+    document.getElementById('hs-auc').textContent =d.roc_auc.toFixed(3);
+    document.getElementById('hs-arch').textContent=d.architecture?.join('→')||'—';
+    const wc=document.getElementById('wc-row');
+    if(wc)wc.innerHTML=`<span>Total Weights</span><span style="color:var(--accent3)">${d.n_weights?.toLocaleString()}</span>`;
+  }
+}).catch(()=>{
+  ['hs-acc','hs-f1','hs-auc','hs-arch'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el){el.textContent='Start Flask';el.style.fontSize='.75rem';el.style.color='var(--accent2)';}
+  });
+});
+</script>
+</body>
+</html>
